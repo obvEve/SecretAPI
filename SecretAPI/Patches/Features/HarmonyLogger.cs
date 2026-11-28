@@ -35,6 +35,6 @@ internal static class HarmonyLogger
 
     private static void Log(Exception exception)
     {
-        Logger.Error($"Prevented Harmony Exception: {exception.Message}");
+        Logger.Error($"Prevented Harmony Exception: {exception}{(exception.InnerException == null ? string.Empty : ":\n" + exception.InnerException)}");
     }
 }
