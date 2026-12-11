@@ -6,6 +6,7 @@ using Decals;
 using InventorySystem.Items;
 using InventorySystem.Items.Autosync;
 using InventorySystem.Items.Firearms.Modules;
+using InventorySystem.Items.Identifiers;
 using LabApi.Features.Wrappers;
 using Mirror;
 using RelativePositioning;
@@ -101,7 +102,7 @@ public static class DecalHelpers
     /// <param name="player">The player to clean up decals for.</param>
     /// <param name="decalType">The <see cref="DecalPoolType"/> to cleanup.</param>
     /// <param name="amount">The amount of that decal to cleanup.</param>
-    public static void CleanUpDecals(this Player player, DecalPoolType decalType, int amount = int.MaxValue) => new DecalCleanupMessage(decalType, amount).SendToHubsConditionally(hub => hub == player.ReferenceHub);
+    public static void CleanupDecals(this Player player, DecalPoolType decalType, int amount = int.MaxValue) => new DecalCleanupMessage(decalType, amount).SendToHubsConditionally(hub => hub == player.ReferenceHub);
 
     private static AutoSyncData GetAutoSyncData()
     {
