@@ -1,12 +1,14 @@
-﻿name: Push Nuget
+﻿name: Push Nuget # Consider making this not nuget specific, and instead be release.yml
 
 on:
   release:
     types: [published]
 
 jobs:
-  build:
+  build-and-publish:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write # enable GitHub OIDC token issuance for this job
     
     env:
       BUILD_OUTPUT: ${{ github.workspace }}/Output
@@ -24,7 +26,7 @@ jobs:
       - name: Build
         run: dotnet build -c Release --output ${{ env.BUILD_OUTPUT }}
       
-      - name: NuGet login (OIDC → temp API key)
+      - name: NuGet login (OIDC → temp API key) # Short temp api key
         uses: NuGet/login@v1
         id: login
         with:
