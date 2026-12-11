@@ -56,7 +56,7 @@ public static partial class AdminToyExtensions
         /// </summary>
         /// <param name="type">The type.</param>
         /// <returns>The modified <see cref="PrimitiveObjectToy"/>.</returns>
-        public PrimitiveObjectToy WithType(PrimitiveType type)
+        public PrimitiveObjectToy WithType(PrimitiveToyType type)
         {
             toy.Type = type;
             return toy;
