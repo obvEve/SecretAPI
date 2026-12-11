@@ -8,12 +8,24 @@ using LabApi.Features;
 using LabApi.Loader.Features.Paths;
 using LabApi.Loader.Features.Plugins;
 using LabApi.Loader.Features.Plugins.Enums;
+using SecretAPI.Patches.Features;
+using SecretAPI.Patches.Features.Settings;
 
 /// <summary>
 /// Main class handling loading API.
 /// </summary>
-public class SecretApi : Plugin
+public class SecretApi : Plugin<Config>
 {
+    /// <summary>
+    /// Whether conditional harmony patches should be forced. This is to simply things such as <see cref="ReportDefinedSettingPatch"/> and <see cref="HarmonyLogger"/>.
+    /// </summary>
+    internal const bool ForceHarmonyConditionTrue =
+#if DEBUG
+        true;
+#else
+        false;
+#endif
+
     /// <inheritdoc/>
     public override string Name => "SecretAPI";
 
@@ -47,6 +59,12 @@ public class SecretApi : Plugin
     internal static Assembly Assembly { get; } = typeof(SecretApi).Assembly;
 
     /// <summary>
+    /// Gets the current <see cref="Config"/> loaded.
+    /// </summary>
+    /// <remarks>This is null before <see cref="Enable"/> is called.</remarks>
+    internal static new Config Config { get; private set; } = null!;
+
+    /// <summary>
     /// Gets the config directory within "SCP Secret Laboratory/LabAPI/configs/SecretAPI" for internal use.
     /// </summary>
     internal static DirectoryInfo ConfigDirectory => field ??= PathManager.Configs.CreateSubdirectory("SecretAPI");
@@ -54,6 +72,9 @@ public class SecretApi : Plugin
     /// <inheritdoc/>
     public override void Enable()
     {
+        Config = base.Config;
+        Harmony.PatchCategory(nameof(SecretAPI));
+
         SecretApiGenerated.OnLoad();
     }
 

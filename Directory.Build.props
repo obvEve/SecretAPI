@@ -1,7 +1,11 @@
 ﻿<Project>
     <PropertyGroup>
         <Nullable>enable</Nullable>
-        <Version>3.4.1</Version>
+        <Version>4.0.0-beta.1</Version> <!-- BetaX = Incorrect (3.5.0-beta3) | Beta.X = Correct (3.5.0-beta.3) -->
+    </PropertyGroup>
+    
+    <PropertyGroup Label="Versioning">
+        <HarmonyVersion>2.4.3</HarmonyVersion>
     </PropertyGroup>
 
     <PropertyGroup Label="Nuget">
