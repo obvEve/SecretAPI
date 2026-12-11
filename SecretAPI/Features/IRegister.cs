@@ -55,7 +55,7 @@ public interface IRegister
             registers.Add(register);
         }
 
-        foreach (IRegister register in registers.OrderBy(x => x is IPriority priority ? priority.Priority : 0))
+        foreach (IRegister register in registers.OrderByDescending(x => x is IPriority priority ? priority.Priority : 0))
         {
             registerables[assembly].Add(register);
             register.TryRegister();
