@@ -296,7 +296,7 @@ public abstract class CustomSetting : ISetting<ServerSpecificSettingBase>
             return;
 
         List<CustomSetting> playerSettings = ListPool<CustomSetting>.Shared.Rent();
-        try
+        try // exception here can cause client kick in certain situations, don't allow that
         {
             foreach (CustomSetting setting in CustomSettings)
             {
@@ -313,7 +313,7 @@ public abstract class CustomSetting : ISetting<ServerSpecificSettingBase>
                 playerSettings.Add(playerSpecific);
             }
 
-            if (playerSettings.Count != 0)
+            if (playerSettings.Count != 0) // minor optimization
             {
                 List<ServerSpecificSettingBase> ordered = ListPool<ServerSpecificSettingBase>.Shared.Rent();
                 foreach (IGrouping<CustomHeader, CustomSetting> grouping in playerSettings.GroupBy(static setting => setting.Header))

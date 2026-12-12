@@ -1,5 +1,6 @@
 ﻿namespace SecretAPI.Features;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using AdminToys;
@@ -12,6 +13,7 @@ using UnityEngine;
 /// </summary>
 /// <typeparam name="TPrefab">The prefab to use.</typeparam>
 /// <remarks>For <see cref="BasicDoor"/> or <see cref="Scp079CameraToy"/> use <see cref="PrefabManager"/>.</remarks>
+[Obsolete("Use SpawnablePrefabCache<T>")]
 public static class PrefabStore<TPrefab>
     where TPrefab : NetworkBehaviour
 {

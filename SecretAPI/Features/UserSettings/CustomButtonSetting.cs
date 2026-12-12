@@ -43,12 +43,6 @@ public abstract class CustomButtonSetting : CustomSetting, ISetting<SSButton>
     /// <summary>
     /// Gets the <see cref="TimeSpan"/> of the last press.
     /// </summary>
-    [Obsolete("Use TimeSinceLastPress instead - This will be removed in 4.0")]
-    public TimeSpan LastPress => TimeSinceLastPress;
-
-    /// <summary>
-    /// Gets the <see cref="TimeSpan"/> of the last press.
-    /// </summary>
     public TimeSpan TimeSinceLastPress => LastPressWatch.Elapsed;
 
     /// <summary>

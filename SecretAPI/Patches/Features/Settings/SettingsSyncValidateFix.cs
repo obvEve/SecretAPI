@@ -1,7 +1,6 @@
 ﻿namespace SecretAPI.Patches.Features.Settings;
 
 using HarmonyLib;
-using SecretAPI.Attributes;
 using SecretAPI.Features.UserSettings;
 using UserSettings.ServerSpecific;
 

@@ -5,16 +5,16 @@ using System.Collections.Generic;
 using CustomPlayerEffects;
 using LabApi.Features.Wrappers;
 using SecretAPI.Attributes;
+using SecretAPI.Extensions;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
 using Logger = LabApi.Features.Console.Logger;
 
 // ! PLEASE NW MAKE CUSTOM EFFECTS GOOD I'M GONNA CRY
 
 /// <summary>
 /// Handles custom player effects.
-/// <remarks>Must register with <see cref="Register"/> in order to work.</remarks>
+/// <remarks>Must register with <see cref="Register"/> in order to work. This is also only a server-side effect, anything controlled by client cannot be done here.</remarks>
 /// </summary>
 public abstract class CustomPlayerEffect : StatusEffectBase
 {
@@ -86,7 +86,7 @@ public abstract class CustomPlayerEffect : StatusEffectBase
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
 
-        Transform playerEffects = PrefabStore<ReferenceHub>.Prefab.playerEffectsController.effectsGameObject.transform;
+        Transform playerEffects = Player.ReferenceHubPrefab.playerEffectsController.effectsGameObject.transform;
         foreach (Type type in RegisteredEffects)
         {
             if (!typeof(StatusEffectBase).IsAssignableFrom(type))

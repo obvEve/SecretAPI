@@ -59,7 +59,7 @@ public class SecretApi : Plugin<Config>
     internal static Assembly Assembly { get; } = typeof(SecretApi).Assembly;
 
     /// <summary>
-    /// Gets the current <see cref="Config"/> loaded.
+    /// Gets the current <see cref="SecretAPI.Config"/> loaded.
     /// </summary>
     /// <remarks>This is null before <see cref="Enable"/> is called.</remarks>
     internal static new Config Config { get; private set; } = null!;

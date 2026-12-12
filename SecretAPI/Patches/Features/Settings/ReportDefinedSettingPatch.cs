@@ -8,6 +8,7 @@ using UserSettings.ServerSpecific;
 
 /// <summary>
 /// Logs issues with <see cref="ServerSpecificSettingsSync.DefinedSettings"/> and prevents them being registered.
+/// NOTE: This could possibly be better as transpiler.
 /// </summary>
 [HarmonyPatchCategory(nameof(CustomSetting))]
 [HarmonyPatch(typeof(ServerSpecificSettingsSync), nameof(ServerSpecificSettingsSync.DefinedSettings), MethodType.Setter)]
