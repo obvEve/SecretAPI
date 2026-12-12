@@ -8,6 +8,7 @@ using LabApi.Features;
 using LabApi.Loader.Features.Paths;
 using LabApi.Loader.Features.Plugins;
 using LabApi.Loader.Features.Plugins.Enums;
+using SecretAPI.Features;
 using SecretAPI.Patches.Features;
 using SecretAPI.Patches.Features.Settings;
 
@@ -82,5 +83,18 @@ public class SecretApi : Plugin<Config>
     public override void Disable()
     {
         Harmony.UnpatchAll(Harmony.Id);
+    }
+}
+
+#pragma warning disable SA1402
+#pragma warning disable SA1600
+internal class SomeTest : IRegister, IPriority
+{
+    /// <inheritdoc/>
+    public int Priority => 0;
+
+    /// <inheritdoc/>
+    public void TryRegister()
+    {
     }
 }
