@@ -37,7 +37,6 @@ public partial class CallGenerators : IIncrementalGenerator
     
     private static bool ImplementsInterface(INamedTypeSymbol type, string interfaceLocation)
     {
-        return type.AllInterfaces.Any(@interface =>
-            @interface.ToDisplayString() == interfaceLocation);
+        return type.AllInterfaces.Any(@interface => @interface.ToDisplayString() == interfaceLocation);
     }
 }

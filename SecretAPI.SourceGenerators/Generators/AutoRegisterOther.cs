@@ -6,5 +6,5 @@
 /// </summary>
 public partial class CallGenerators
 {
-    private const string AutoRegisterAttributeLocation = "SecretAPI.Attributes.AutoRegisterAttribute";
+    // private const string AutoRegisterAttributeLocation = "SecretAPI.Attributes.AutoRegisterAttribute";
 }

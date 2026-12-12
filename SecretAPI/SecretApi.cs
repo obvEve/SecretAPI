@@ -98,3 +98,14 @@ internal class SomeTest : IRegister, IPriority
     {
     }
 }
+
+internal abstract class SomeAbstractTest : IRegister, IPriority
+{
+    /// <inheritdoc/>
+    public int Priority => 0;
+
+    /// <inheritdoc/>
+    public void TryRegister()
+    {
+    }
+}

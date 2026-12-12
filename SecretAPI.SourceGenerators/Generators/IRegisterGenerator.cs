@@ -11,14 +11,14 @@ public partial class CallGenerators
     {
         IncrementalValuesProvider<RegisterClassDetails> typeProvider =
             context.SyntaxProvider.CreateSyntaxProvider(
-                    static (node, _) => node is TypeDeclarationSyntax /*{ AttributeLists.Count: > 0 }*/,
+                    static (node, _) => node is TypeDeclarationSyntax,
                     static (ctx, _) => ctx.SemanticModel.GetDeclaredSymbol(ctx.Node) as INamedTypeSymbol)
                 .Where(static type =>
                 {
                     if (type is null)
                         return false;
 
-                    return ImplementsInterface(type, RegisterLocation) /*&& HasAttribute(type, AutoRegisterAttributeLocation)*/;
+                    return ImplementsInterface(type, RegisterLocation) && !type.IsAbstract;
                 })
                 .Select(static (type, _) => new RegisterClassDetails(type!));
 
@@ -76,6 +76,7 @@ public partial class CallGenerators
             .AddStatements(statements.ToArray())
             .FinishMethodBuild();
 
+        // TODO: Make this not use strict directly of ParseStatement
         classBuilder.StartMethodCreation("UnRegisterAll", SyntaxKind.VoidKeyword)
             .AddModifiers(SyntaxKind.InternalKeyword, SyntaxKind.StaticKeyword)
             .AddStatements(
