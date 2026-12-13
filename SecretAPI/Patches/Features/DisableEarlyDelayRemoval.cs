@@ -11,7 +11,7 @@ using LabApi.Features.Console;
 [HarmonyPatchCategory(nameof(SecretAPI))]
 internal static class DisableEarlyDelayRemoval
 {
-    private static bool Prepare() => SecretApi.Config.DisableEarlyDelayRemoval;
+    private static bool Prepare() => SecretApi.Config.DisableEarlyDelayRemoval || SecretApi.ForceHarmonyConditionTrue;
 
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
