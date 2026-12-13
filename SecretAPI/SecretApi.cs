@@ -26,6 +26,16 @@ public class SecretApi : Plugin<Config>
         false;
 #endif
 
+    /// <summary>
+    /// A value indicating whether SecretAPI loaded yet.
+    /// </summary>
+    private static bool isLoaded = false;
+
+    /// <summary>
+    /// The action executed once SecretAPI loads.
+    /// </summary>
+    private static Action? loadActions = null;
+
     /// <inheritdoc/>
     public override string Name => "SecretAPI";
 
@@ -75,6 +85,9 @@ public class SecretApi : Plugin<Config>
         Config = base.Config;
         Harmony.PatchCategory(nameof(SecretAPI));
 
+        isLoaded = true;
+        loadActions?.Invoke();
+
         SecretApiGenerated.OnLoad();
     }
 
@@ -82,5 +95,20 @@ public class SecretApi : Plugin<Config>
     public override void Disable()
     {
         Harmony.UnpatchAll(Harmony.Id);
+    }
+
+    /// <summary>
+    /// Ensures a delegate is only called once SecretAPI loads.
+    /// </summary>
+    /// <param name="action">The delegate to be called when we know the SecretAPI is loaded.</param>
+    internal static void EnsureEnabled(Action action)
+    {
+        if (isLoaded)
+        {
+            action();
+            return;
+        }
+
+        loadActions += action;
     }
 }

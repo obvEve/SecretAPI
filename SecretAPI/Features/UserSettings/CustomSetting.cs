@@ -22,15 +22,18 @@ public abstract class CustomSetting : ISetting<ServerSpecificSettingBase>
 
     static CustomSetting()
     {
-        SecretApi.Harmony.PatchCategory(SecretApi.Assembly, nameof(CustomSetting));
+        SecretApi.EnsureEnabled(() =>
+        {
+            SecretApi.Harmony.PatchCategory(SecretApi.Assembly, nameof(CustomSetting));
 
-        ServerSpecificSettingsSync.SendOnJoinFilter = null;
-        ServerSpecificSettingsSync.DefinedSettings ??= []; // fix null ref
-        ServerSpecificSettingsSync.ServerOnSettingValueReceived += OnSettingsUpdated;
+            ServerSpecificSettingsSync.SendOnJoinFilter = null;
+            ServerSpecificSettingsSync.DefinedSettings ??= []; // fix null ref
+            ServerSpecificSettingsSync.ServerOnSettingValueReceived += OnSettingsUpdated;
 
-        PlayerEvents.Joined += ev => SendSettingsToPlayer(ev.Player);
-        PlayerEvents.GroupChanged += ev => SendSettingsToPlayer(ev.Player);
-        PlayerEvents.Left += ev => RemoveStoredPlayer(ev.Player);
+            PlayerEvents.Joined += ev => SendSettingsToPlayer(ev.Player);
+            PlayerEvents.GroupChanged += ev => SendSettingsToPlayer(ev.Player);
+            PlayerEvents.Left += ev => RemoveStoredPlayer(ev.Player);
+        });
     }
 
     /// <summary>
