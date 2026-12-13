@@ -29,8 +29,8 @@ public static class PlayerRoundIgnore
         SecretApi.EnsureEnabled(() =>
         {
             SecretApi.Harmony.PatchCategory(nameof(PlayerRoundIgnore));
-            PlayerEvents.Left += OnPlayerLeft;
         });
+        PlayerEvents.Left += OnPlayerLeft;
     }
 
     /// <summary>
