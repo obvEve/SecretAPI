@@ -1,4 +1,4 @@
-﻿namespace SecretAPI.Patches.Features;
+﻿namespace SecretAPI.Patches.Fixes;
 
 using System.Collections.Generic;
 using HarmonyLib;
@@ -9,10 +9,8 @@ using LabApi.Features.Console;
 /// </summary>
 [HarmonyPatch(typeof(ServerInitializer), nameof(ServerInitializer.CreateLobby), MethodType.Enumerator)]
 [HarmonyPatchCategory(nameof(SecretAPI))]
-internal static class DisableEarlyDelayRemoval
+internal static class FixEarlyDelayRemoval
 {
-    private static bool Prepare() => SecretApi.Config.DisableEarlyDelayRemoval || SecretApi.ForceHarmonyConditionTrue;
-
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         CodeMatcher matcher = new CodeMatcher(instructions)
@@ -22,7 +20,7 @@ internal static class DisableEarlyDelayRemoval
 
         if (matcher.IsInvalid)
         {
-            Logger.Warn("Failed to find match for Ldc_I4_0 + set_DelayConnections (DelayConnections = false) | Did NW change this?\n Ignore ^ if DEBUG (unless posted more than once)");
+            Logger.Warn("Failed to find match for Ldc_I4_0 + set_DelayConnections (DelayConnections = false) | Report this log!");
             return instructions;
         }
 

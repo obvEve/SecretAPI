@@ -29,12 +29,12 @@ public class SecretApi : Plugin<Config>
     /// <summary>
     /// A value indicating whether SecretAPI loaded yet.
     /// </summary>
-    private static bool isLoaded = false;
+    private static bool isLoaded;
 
     /// <summary>
     /// The action executed once SecretAPI loads.
     /// </summary>
-    private static Action? loadActions = null;
+    private static Action? loadActions;
 
     /// <inheritdoc/>
     public override string Name => "SecretAPI";
@@ -79,10 +79,16 @@ public class SecretApi : Plugin<Config>
     /// </summary>
     internal static DirectoryInfo ConfigDirectory => field ??= PathManager.Configs.CreateSubdirectory("SecretAPI");
 
+    /// <inheritdoc />
+    public override void LoadConfigs()
+    {
+        base.LoadConfigs();
+        Config = base.Config;
+    }
+
     /// <inheritdoc/>
     public override void Enable()
     {
-        Config = base.Config;
         Harmony.PatchCategory(nameof(SecretAPI));
 
         isLoaded = true;
@@ -101,6 +107,7 @@ public class SecretApi : Plugin<Config>
     /// Ensures a delegate is only called once SecretAPI loads.
     /// </summary>
     /// <param name="action">The delegate to be called when we know the SecretAPI is loaded.</param>
+    /// <remarks>Useful for patches that rely on <see cref="Config"/>.</remarks>
     internal static void EnsureEnabled(Action action)
     {
         if (isLoaded)
