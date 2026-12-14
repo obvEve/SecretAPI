@@ -22,7 +22,10 @@ public abstract class CustomSetting : ISetting<ServerSpecificSettingBase>
 
     static CustomSetting()
     {
-        SecretApi.Harmony.PatchCategory(SecretApi.Assembly, nameof(CustomSetting));
+        SecretApi.EnsureEnabled(() =>
+        {
+            SecretApi.Harmony.PatchCategory(SecretApi.Assembly, nameof(CustomSetting));
+        });
 
         ServerSpecificSettingsSync.SendOnJoinFilter = null;
         ServerSpecificSettingsSync.DefinedSettings ??= []; // fix null ref
@@ -366,7 +369,10 @@ public abstract class CustomSetting : ISetting<ServerSpecificSettingBase>
         string validateSettingName = setting?.GetType().FullName ?? settingBase?.Label ?? "[Unknown]";
         int? id = setting?.Id ?? settingBase?.SettingId;
 
-        string? sharedIdInfo = CustomSettings.FirstOrDefault(s => s.Id == id && setting != s)?.GetType().FullName ?? definedSettings.FirstOrDefault(s => s.SettingId == id && s != settingBase && s is not SSGroupHeader)?.Label;
+        CustomSetting? test = CustomSettings.FirstOrDefault(s => s.Id == id && setting != s);
+        string? sharedIdInfo = test?.GetType().FullName;
+        sharedIdInfo ??= definedSettings
+            .FirstOrDefault(s => s.SettingId == id && s != settingBase && s is not SSGroupHeader)?.Label;
         if (sharedIdInfo != null)
         {
             Logger.Error($"[CustomSetting.TryValidateSetting] {validateSettingName} is being registered with a duplicate ID ({id}) shared by {sharedIdInfo} {new StackTrace(1)}");
