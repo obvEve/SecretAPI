@@ -61,7 +61,7 @@ public class CallOnLoadAttribute : Attribute, IPriority
             methods.Add(attribute, method);
         }
 
-        foreach (KeyValuePair<TAttribute, MethodInfo> method in methods.OrderBy(static v => v.Key.Priority))
+        foreach (KeyValuePair<TAttribute, MethodInfo> method in methods.OrderByDescending(static v => v.Key.Priority))
             method.Value.Invoke(null, null);
     }
 }

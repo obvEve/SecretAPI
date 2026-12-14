@@ -5,24 +5,25 @@ using System.Collections.Generic;
 using CustomPlayerEffects;
 using LabApi.Features.Wrappers;
 using SecretAPI.Attributes;
+using SecretAPI.Extensions;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
 using Logger = LabApi.Features.Console.Logger;
 
 // ! PLEASE NW MAKE CUSTOM EFFECTS GOOD I'M GONNA CRY
 
 /// <summary>
 /// Handles custom player effects.
-/// <remarks>Must register with <see cref="Register"/> in order to work.</remarks>
+/// <remarks>Must register with <see cref="Register"/> in order to work. This is also only a server-side effect, anything controlled by client cannot be done here.</remarks>
 /// </summary>
 public abstract class CustomPlayerEffect : StatusEffectBase
 {
+    private static HashSet<Type> registeredEffects = new();
+
     /// <summary>
-    /// Gets a list of types to register (Must inherit <see cref="StatusEffectBase"/>).
+    /// Gets a readonly collection of all the registered effects.
     /// </summary>
-    [Obsolete("This is becoming readonly in 4.0 - Use Register<T>()")]
-    public static List<Type> EffectsToRegister { get; } = []; // TODO 4.0: private static HashSet<Type> RegisteredEffects
+    public static IReadOnlyCollection<Type> RegisteredEffects => registeredEffects;
 
     /// <summary>
     /// Gets the <see cref="Player"/> with this effect.
@@ -54,29 +55,26 @@ public abstract class CustomPlayerEffect : StatusEffectBase
             return;
         }
 
-#pragma warning disable CS0618 // Type or member is obsolete
-        if (EffectsToRegister.Contains(type))
+        if (!registeredEffects.Add(type))
         {
             Logger.Error($"[CustomPlayerEffect.Register] {type.FullName} is already registered!");
             return;
         }
-
-        EffectsToRegister.Add(type);
     }
 
     /// <inheritdoc/>
     public override string ToString() => $"{GetType().Name}: Owner ({Owner}) - Intensity ({Intensity}) - Duration {Duration}";
 
     /// <summary>
-    /// Initializes the <see cref="CustomPlayerEffect"/> to implement <see cref="EffectsToRegister"/>.
+    /// Initializes the <see cref="CustomPlayerEffect"/> to implement <see cref="RegisteredEffects"/>.
     /// </summary>
     /// <remarks>The effects must be loaded on before <see cref="Server.Host"/> is created.</remarks>
     [CallOnLoad]
     internal static void Initialize()
     {
-        EffectsToRegister.Add(typeof(Energized));
-        EffectsToRegister.Add(typeof(Depleted));
-        EffectsToRegister.Add(typeof(BlastResistance));
+        Register<Energized>();
+        Register<Depleted>();
+        Register<BlastResistance>();
 
         // it would probably be better to patch PlayerEffectsController::Awake instead of using sceneLoaded
         // this would also allow registering after players join
@@ -88,8 +86,8 @@ public abstract class CustomPlayerEffect : StatusEffectBase
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
 
-        Transform playerEffects = PrefabStore<ReferenceHub>.Prefab.playerEffectsController.effectsGameObject.transform;
-        foreach (Type type in EffectsToRegister)
+        Transform playerEffects = Player.ReferenceHubPrefab.playerEffectsController.effectsGameObject.transform;
+        foreach (Type type in RegisteredEffects)
         {
             if (!typeof(StatusEffectBase).IsAssignableFrom(type))
             {

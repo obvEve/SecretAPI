@@ -11,6 +11,7 @@ using UnityEngine;
 /// <summary>
 /// Manages prefabs that have variants and cannot be easily used within <see cref="PrefabStore{TPrefab}"/>.
 /// </summary>
+[Obsolete("Use SpawnablePrefab")]
 public static class PrefabManager
 {
     private const string LczDoorName = "LCZ BreakableDoor";

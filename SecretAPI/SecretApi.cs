@@ -8,12 +8,34 @@ using LabApi.Features;
 using LabApi.Loader.Features.Paths;
 using LabApi.Loader.Features.Plugins;
 using LabApi.Loader.Features.Plugins.Enums;
+using SecretAPI.Patches.Features;
+using SecretAPI.Patches.Features.Settings;
 
 /// <summary>
 /// Main class handling loading API.
 /// </summary>
-public class SecretApi : Plugin
+public class SecretApi : Plugin<Config>
 {
+    /// <summary>
+    /// Whether conditional harmony patches should be forced. This is to simply things such as <see cref="ReportDefinedSettingPatch"/> and <see cref="HarmonyLogger"/>.
+    /// </summary>
+    internal const bool ForceHarmonyConditionTrue =
+#if DEBUG
+        true;
+#else
+        false;
+#endif
+
+    /// <summary>
+    /// A value indicating whether SecretAPI loaded yet.
+    /// </summary>
+    private static bool isLoaded;
+
+    /// <summary>
+    /// The action executed once SecretAPI loads.
+    /// </summary>
+    private static Action? loadActions;
+
     /// <inheritdoc/>
     public override string Name => "SecretAPI";
 
@@ -47,13 +69,31 @@ public class SecretApi : Plugin
     internal static Assembly Assembly { get; } = typeof(SecretApi).Assembly;
 
     /// <summary>
+    /// Gets the current <see cref="SecretAPI.Config"/> loaded.
+    /// </summary>
+    /// <remarks>This is null before <see cref="Enable"/> is called.</remarks>
+    internal static new Config Config { get; private set; } = null!;
+
+    /// <summary>
     /// Gets the config directory within "SCP Secret Laboratory/LabAPI/configs/SecretAPI" for internal use.
     /// </summary>
     internal static DirectoryInfo ConfigDirectory => field ??= PathManager.Configs.CreateSubdirectory("SecretAPI");
 
+    /// <inheritdoc />
+    public override void LoadConfigs()
+    {
+        base.LoadConfigs();
+        Config = base.Config;
+    }
+
     /// <inheritdoc/>
     public override void Enable()
     {
+        Harmony.PatchCategory(nameof(SecretAPI));
+
+        isLoaded = true;
+        loadActions?.Invoke();
+
         SecretApiGenerated.OnLoad();
     }
 
@@ -61,5 +101,21 @@ public class SecretApi : Plugin
     public override void Disable()
     {
         Harmony.UnpatchAll(Harmony.Id);
+    }
+
+    /// <summary>
+    /// Ensures a delegate is only called once SecretAPI loads.
+    /// </summary>
+    /// <param name="action">The delegate to be called when we know the SecretAPI is loaded.</param>
+    /// <remarks>Useful for patches that rely on <see cref="Config"/>.</remarks>
+    internal static void EnsureEnabled(Action action)
+    {
+        if (isLoaded)
+        {
+            action();
+            return;
+        }
+
+        loadActions += action;
     }
 }
