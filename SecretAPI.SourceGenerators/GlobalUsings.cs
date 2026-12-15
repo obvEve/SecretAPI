@@ -16,3 +16,4 @@ global using SecretAPI.SourceGenerators.Utils;
 global using static SecretAPI.SourceGenerators.Utils.GeneratedIdentifyUtils;
 global using static SecretAPI.SourceGenerators.Utils.MethodUtils;
 global using static SecretAPI.SourceGenerators.Utils.TypeUtils;
+global using static SecretAPI.SourceGenerators.Utils.FieldUtils;

@@ -8,6 +8,7 @@ using LabApi.Features;
 using LabApi.Loader.Features.Paths;
 using LabApi.Loader.Features.Plugins;
 using LabApi.Loader.Features.Plugins.Enums;
+using SecretAPI.Features;
 using SecretAPI.Patches.Features;
 using SecretAPI.Patches.Features.Settings;
 
@@ -117,5 +118,29 @@ public class SecretApi : Plugin<Config>
         }
 
         loadActions += action;
+    }
+}
+
+#pragma warning disable SA1402
+#pragma warning disable SA1600
+internal class SomeTest : IRegister, IPriority
+{
+    /// <inheritdoc/>
+    public int Priority => 0;
+
+    /// <inheritdoc/>
+    public void TryRegister()
+    {
+    }
+}
+
+internal abstract class SomeAbstractTest : IRegister, IPriority
+{
+    /// <inheritdoc/>
+    public int Priority => 0;
+
+    /// <inheritdoc/>
+    public void TryRegister()
+    {
     }
 }
