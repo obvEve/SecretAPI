@@ -20,7 +20,7 @@ internal static class FixDecontaminationSpam
     /// <summary>
     /// Makes sure to not patch if any known plugins that fix this are loaded.
     /// </summary>
-    private static bool Prepare() => PluginLoader.Plugins.Keys.All(p => p.Name != "Exiled.Events");
+    private static bool Prepare() => PluginLoader.Plugins.Keys.All(p => p.Name != "Exiled.Loader");
 
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
     {
