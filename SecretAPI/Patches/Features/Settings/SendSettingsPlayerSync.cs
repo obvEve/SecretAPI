@@ -2,7 +2,6 @@
 
 using HarmonyLib;
 using LabApi.Features.Wrappers;
-using SecretAPI.Attributes;
 using SecretAPI.Features.UserSettings;
 using UserSettings.ServerSpecific;
 

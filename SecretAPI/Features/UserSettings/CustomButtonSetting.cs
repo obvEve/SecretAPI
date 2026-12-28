@@ -43,18 +43,17 @@ public abstract class CustomButtonSetting : CustomSetting, ISetting<SSButton>
     /// <summary>
     /// Gets the <see cref="TimeSpan"/> of the last press.
     /// </summary>
-    [Obsolete("Use TimeSinceLastPress instead - This will be removed in 4.0")]
-    public TimeSpan LastPress => TimeSinceLastPress;
-
-    /// <summary>
-    /// Gets the <see cref="TimeSpan"/> of the last press.
-    /// </summary>
     public TimeSpan TimeSinceLastPress => LastPressWatch.Elapsed;
 
     /// <summary>
     /// Gets a value indicating whether the button has ever been pressed.
     /// </summary>
     public bool EverPressed => LastPressWatch.IsRunning;
+
+    /// <summary>
+    /// Gets the amount of times the button has been pressed.
+    /// </summary>
+    public uint TimesPressed { get; private set; }
 
     /// <summary>
     /// Gets or sets the text of the button.
@@ -80,6 +79,13 @@ public abstract class CustomButtonSetting : CustomSetting, ISetting<SSButton>
             Base.HoldTimeSeconds = value;
             SendButtonUpdate();
         }
+    }
+
+    /// <inheritdoc/>
+    protected override void HandleBeforeSettingUpdate()
+    {
+        base.HandleBeforeSettingUpdate();
+        TimesPressed++;
     }
 
     /// <summary>

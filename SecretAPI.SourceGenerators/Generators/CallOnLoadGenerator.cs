@@ -98,13 +98,13 @@ public class CallOnLoadGenerator : IIncrementalGenerator
         IMethodSymbol[] loadCalls = methods
             .Where(m => m.isLoad && ValidateMethod(context, m.method))
             .Select(m => m.method)
-            .OrderBy(m => GetPriority(m, CallOnLoadAttributeLocation))
+            .OrderByDescending(m => GetPriority(m, CallOnLoadAttributeLocation))
             .ToArray();
 
         IMethodSymbol[] unloadCalls = methods
             .Where(m => m.isUnload && ValidateMethod(context, m.method))
             .Select(m => m.method)
-            .OrderBy(m => GetPriority(m, CallOnUnloadAttributeLocation))
+            .OrderByDescending(m => GetPriority(m, CallOnUnloadAttributeLocation))
             .ToArray();
 
         if (!loadCalls.Any() && !unloadCalls.Any())

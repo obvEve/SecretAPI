@@ -3,6 +3,7 @@
 using CustomPlayerEffects;
 using Interactables.Interobjects.DoorUtils;
 using LabApi.Features.Wrappers;
+using Mirror;
 using SecretAPI.Enums;
 
 /// <summary>
@@ -13,6 +14,11 @@ public static class PlayerExtensions
     /// <param name="player">The player to get effect from.</param>
     extension(Player player)
     {
+        /// <summary>
+        /// Gets the <see cref="ReferenceHub"/> prefab.
+        /// </summary>
+        public static ReferenceHub ReferenceHubPrefab => NetworkManager.singleton.playerPrefab.GetComponent<ReferenceHub>();
+
         /// <summary>
         /// Gets an effect of a player based on the effect name.
         /// </summary>
