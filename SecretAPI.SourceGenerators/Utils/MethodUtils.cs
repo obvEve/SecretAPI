@@ -2,6 +2,16 @@
 
 internal static class MethodUtils
 {
+    internal static StatementSyntax MethodCallStatement(
+        ExpressionSyntax expression,
+        IdentifierNameSyntax method)
+        => ExpressionStatement(
+            InvocationExpression(
+                MemberAccessExpression(
+                    SyntaxKind.SimpleMemberAccessExpression,
+                    expression,
+                    method)));
+    
     internal static StatementSyntax MethodCallStatement(string typeName, string methodName) =>
         MethodCallStatement(ParseTypeName(typeName), IdentifierName(methodName));
     

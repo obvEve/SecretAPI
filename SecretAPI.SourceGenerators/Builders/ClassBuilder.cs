@@ -6,6 +6,7 @@ internal class ClassBuilder : Builder<ClassBuilder>
     private ClassDeclarationSyntax _classDeclaration;
 
     private readonly List<UsingDirectiveSyntax> _usings = new();
+    private readonly List<FieldDeclarationSyntax> _fields = new();
     private readonly List<MethodDeclarationSyntax> _methods = new();
 
     private ClassBuilder(NamespaceDeclarationSyntax? namespaceDeclaration, ClassDeclarationSyntax classDeclaration)
@@ -41,6 +42,12 @@ internal class ClassBuilder : Builder<ClassBuilder>
         return this;
     }
 
+    internal ClassBuilder AddField(FieldDeclarationSyntax fieldDeclaration)
+    {
+        _fields.Add(fieldDeclaration);
+        return this;
+    }
+
     internal MethodBuilder StartMethodCreation(string methodName, TypeSyntax returnType) => new(this, methodName, returnType);
     internal MethodBuilder StartMethodCreation(string methodName, SyntaxKind returnType) => StartMethodCreation(methodName, GetPredefinedTypeSyntax(returnType));
 
@@ -51,7 +58,7 @@ internal class ClassBuilder : Builder<ClassBuilder>
         _classDeclaration = _classDeclaration
             .AddAttributeLists(GetGeneratedCodeAttributeListSyntax())
             .AddModifiers(_modifiers.ToArray())
-            .AddMembers(_methods.Cast<MemberDeclarationSyntax>().ToArray());
+            .AddMembers(_fields.Cast<MemberDeclarationSyntax>().Concat(_methods).ToArray());
 
         _namespaceDeclaration = _namespaceDeclaration?
             .AddUsings(_usings.ToArray())

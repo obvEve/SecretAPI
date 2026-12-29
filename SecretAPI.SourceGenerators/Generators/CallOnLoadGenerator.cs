@@ -2,17 +2,13 @@
 
 /// <summary>
 /// Code generator for CallOnLoad/CallOnUnload
-/// TODO: Implement IRegister source generation
 /// </summary>
-[Generator]
-public class CallOnLoadGenerator : IIncrementalGenerator
+public partial class CallGenerators
 {
-    private const string GeneratedClassName = "SecretApiGenerated";
     private const string CallOnLoadAttributeLocation = "SecretAPI.Attributes.CallOnLoadAttribute";
     private const string CallOnUnloadAttributeLocation = "SecretAPI.Attributes.CallOnUnloadAttribute";
 
-    /// <inheritdoc/>
-    public void Initialize(IncrementalGeneratorInitializationContext context)
+    private IncrementalValuesProvider<CallLoadMethodDetails> CallOnLoadProvider(IncrementalGeneratorInitializationContext context)
     {
         IncrementalValuesProvider<IMethodSymbol> methodProvider =
             context.SyntaxProvider.CreateSyntaxProvider(
@@ -21,44 +17,64 @@ public class CallOnLoadGenerator : IIncrementalGenerator
                         ctx.SemanticModel.GetDeclaredSymbol(ctx.Node) as IMethodSymbol)
                 .Where(static m => m is not null)!;
 
-        IncrementalValuesProvider<(IMethodSymbol method, bool isLoad, bool isUnload)> callProvider =
-            methodProvider.Select(static (method, _) => (
+        IncrementalValuesProvider<CallLoadMethodDetails> callProvider =
+            methodProvider.Select(static (method, _) => new CallLoadMethodDetails(
                     method,
                     HasAttribute(method, CallOnLoadAttributeLocation),
                     HasAttribute(method, CallOnUnloadAttributeLocation)))
-                .Where(static m => m.Item2 || m.Item3);
-        
-        context.RegisterSourceOutput(callProvider.Collect(), Generate);
+                .Where(static m => m.IsLoad || m.IsUnload);
+
+        return callProvider;
     }
     
-    private static bool HasAttribute(IMethodSymbol? method, string attributeLocation)
+    private static void GenerateLoad(
+        SourceProductionContext context,
+        ClassBuilder classBuilder,
+        ImmutableArray<CallLoadMethodDetails> methods)
     {
-        if (method == null)
-            return false;
-        
-        foreach (AttributeData attribute in method.GetAttributes())
-        {
-            if (attribute.AttributeClass?.ToDisplayString() == attributeLocation)
-                return true;
-        }
+        if (methods.IsEmpty)
+            return;
 
-        return false;
+        IMethodSymbol[] loadCalls = methods
+            .Where(m => m.IsLoad && ValidateLoadMethod(context, m.Method))
+            .Select(m => m.Method)
+            .OrderByDescending(m => GetPriority(m, CallOnLoadAttributeLocation))
+            .ToArray();
+
+        IMethodSymbol[] unloadCalls = methods
+            .Where(m => m.IsUnload && ValidateLoadMethod(context, m.Method))
+            .Select(m => m.Method)
+            .OrderByDescending(m => GetPriority(m, CallOnUnloadAttributeLocation))
+            .ToArray();
+
+        if (loadCalls.Length == 0 && unloadCalls.Length == 0)
+            return;
+
+        classBuilder.StartMethodCreation("OnLoad", SyntaxKind.VoidKeyword)
+            .AddModifiers(SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword)
+            .AddStatements(MethodCallStatements(loadCalls))
+            .FinishMethodBuild();
+
+        classBuilder.StartMethodCreation("OnUnload", SyntaxKind.VoidKeyword)
+            .AddModifiers(SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword)
+            .AddStatements(MethodCallStatements(unloadCalls))
+            .FinishMethodBuild();
     }
     
     private static int GetPriority(IMethodSymbol method, string attributeLocation)
     {
-        AttributeData? attribute = method.GetAttributes()
-            .FirstOrDefault(a => a.AttributeClass?.ToDisplayString() == attributeLocation);
+        AttributeData? attribute = method.GetAttributes().FirstOrDefault(a => a.AttributeClass?.ToDisplayString() == attributeLocation);
+
         if (attribute == null)
             return 0;
 
-        if (attribute.ConstructorArguments.Length > 0)
-            return (int)attribute.ConstructorArguments[0].Value!;
+        if (attribute.ConstructorArguments.Length == 0)
+            return 0;
     
-        return 0;
+        return attribute.ConstructorArguments[0].Value is int num ? num : 0;
     }
 
-    private static bool ValidateMethod(SourceProductionContext context, IMethodSymbol method)
+    private static bool ValidateLoadMethod(SourceProductionContext context, IMethodSymbol method)
     {
         bool isValid = true;
 
@@ -88,43 +104,5 @@ public class CallOnLoadGenerator : IIncrementalGenerator
         return isValid;
     }
 
-    private static void Generate(
-        SourceProductionContext context,
-        ImmutableArray<(IMethodSymbol method, bool isLoad, bool isUnload)> methods)
-    {
-        if (methods.IsEmpty)
-            return;
-
-        IMethodSymbol[] loadCalls = methods
-            .Where(m => m.isLoad && ValidateMethod(context, m.method))
-            .Select(m => m.method)
-            .OrderByDescending(m => GetPriority(m, CallOnLoadAttributeLocation))
-            .ToArray();
-
-        IMethodSymbol[] unloadCalls = methods
-            .Where(m => m.isUnload && ValidateMethod(context, m.method))
-            .Select(m => m.method)
-            .OrderByDescending(m => GetPriority(m, CallOnUnloadAttributeLocation))
-            .ToArray();
-
-        if (!loadCalls.Any() && !unloadCalls.Any())
-            return;
-
-        // ClassBuilder classBuilder = ClassBuilder.CreateBuilder(pluginInfo.Item2)
-        ClassBuilder classBuilder = ClassBuilder.CreateBuilder(ClassDeclaration(GeneratedClassName))
-            .AddUsingStatements("System")
-            .AddModifiers(SyntaxKind.InternalKeyword, SyntaxKind.StaticKeyword);
-
-        classBuilder.StartMethodCreation("OnLoad", SyntaxKind.VoidKeyword)
-            .AddModifiers(SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword)
-            .AddStatements(MethodCallStatements(loadCalls))
-            .FinishMethodBuild();
-
-        classBuilder.StartMethodCreation("OnUnload", SyntaxKind.VoidKeyword)
-            .AddModifiers(SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword)
-            .AddStatements(MethodCallStatements(unloadCalls))
-            .FinishMethodBuild();
-
-        classBuilder.Build(context, $"{GeneratedClassName}.g.cs");
-    }
+    private readonly record struct CallLoadMethodDetails(IMethodSymbol Method, bool IsLoad, bool IsUnload);
 }
